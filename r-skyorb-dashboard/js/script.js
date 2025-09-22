@@ -337,13 +337,33 @@ document.addEventListener('DOMContentLoaded', function() {
             const newLog = document.createElement('div');
             newLog.className = 'log-entry';
             const message = logMessages[Math.floor(Math.random() * logMessages.length)];
-            const badge = message.includes('warning') ? 'bg-warning' : 'bg-info';
+            
+            // Determine badge type and icon based on message content
+            let badge = 'bg-info';
+            let badgeText = 'INFO';
+            let icon = 'bi-info-circle';
+            
+            if (message.includes('warning') || message.includes('temperature')) {
+                badge = 'bg-warning';
+                badgeText = 'WARN';
+                icon = 'bi-exclamation-triangle';
+                newLog.className += ' warning';
+            } else if (message.includes('complete') || message.includes('established')) {
+                badge = 'bg-success';
+                badgeText = 'SUCCESS';
+                icon = 'bi-check-circle';
+            } else if (message.includes('generating') || message.includes('Solar')) {
+                icon = 'bi-sun';
+            } else if (message.includes('connection') || message.includes('Iridium')) {
+                icon = 'bi-wifi';
+            }
+            
             newLog.innerHTML = `
-                <div class="d-flex justify-content-between">
-                    <small class="text-muted">${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')} UTC</small>
-                    <span class="badge ${badge}">${message.includes('warning') ? 'WARN' : 'INFO'}</span>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted"><i class="bi bi-clock me-1"></i>${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')} UTC</small>
+                    <span class="badge ${badge}">${badgeText}</span>
                 </div>
-                <div>${message}</div>
+                <div class="log-message"><i class="bi ${icon} me-2"></i>${message}</div>
             `;
             logContainer.prepend(newLog);
             if (logContainer.children.length > 6) {
@@ -351,16 +371,117 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
         
+        // Update balloon position slightly (simulate drift)
+        const currentLat = 30.0444 + (Math.random() * 0.01 - 0.005);
+        const currentLng = 31.2357 + (Math.random() * 0.01 - 0.005);
+        const currentAlt = 35000 + Math.round(Math.random() * 1000 - 500);
+        updateBalloonPosition(currentLat, currentLng, currentAlt);
+        
         updateLastUpdateTime();
     }
 
     // =====================
-    // MiniMap Placeholder
+    // Interactive Map with Leaflet.js
     // =====================
+    let balloonMap = null;
+    let balloonMarker = null;
+    let trajectoryLine = null;
+
     function initMiniMap() {
-        const miniMap = document.getElementById('miniMap');
-        if (miniMap) {
-            miniMap.innerHTML = '<div style="text-align: center; padding-top: 60px; color: var(--text-color);">Map Placeholder (Requires Leaflet.js)</div>';
+        const miniMapElement = document.getElementById('miniMap');
+        if (!miniMapElement || typeof L === 'undefined') {
+            if (miniMapElement) {
+                miniMapElement.innerHTML = '<div style="text-align: center; padding-top: 60px; color: var(--text-color);">Loading Map...</div>';
+            }
+            return;
+        }
+
+        try {
+            // Initialize map centered on Cairo, Egypt (current balloon position)
+            balloonMap = L.map('miniMap', {
+                zoomControl: false,
+                attributionControl: false
+            }).setView([30.0444, 31.2357], 6);
+
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '',
+                maxZoom: 18
+            }).addTo(balloonMap);
+
+            // Add custom balloon icon
+            const balloonIcon = L.divIcon({
+                className: 'balloon-marker',
+                html: '<div style="background: #dc3545; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"><i class="bi bi-balloon" style="font-size: 10px;"></i></div>',
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+            });
+
+            // Add current balloon position
+            balloonMarker = L.marker([30.0444, 31.2357], { icon: balloonIcon })
+                .addTo(balloonMap)
+                .bindPopup('<strong>R-SkyOrb</strong><br/>Altitude: 35,000 ft<br/>Speed: 15 mph NE');
+
+            // Sample trajectory data
+            const trajectoryCoords = [
+                [29.8, 31.0],
+                [29.9, 31.1],
+                [30.0, 31.15],
+                [30.0444, 31.2357], // Current position
+                [30.1, 31.3],
+                [30.15, 31.4],
+                [30.2, 31.5]
+            ];
+
+            // Add trajectory line
+            trajectoryLine = L.polyline(trajectoryCoords, {
+                color: '#0d6efd',
+                weight: 3,
+                opacity: 0.7,
+                dashArray: '5, 5'
+            }).addTo(balloonMap);
+
+            // Add launch point
+            L.marker([29.8, 31.0], {
+                icon: L.divIcon({
+                    className: 'launch-marker',
+                    html: '<div style="background: #28a745; color: white; border-radius: 50%; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-size: 10px; border: 2px solid white;"><i class="bi bi-flag-fill"></i></div>',
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                })
+            }).addTo(balloonMap).bindPopup('Launch Site<br/>T+4h 22m');
+
+            // Add predicted landing zone
+            L.marker([30.2, 31.5], {
+                icon: L.divIcon({
+                    className: 'landing-marker',
+                    html: '<div style="background: #ffc107; color: black; border-radius: 50%; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-size: 10px; border: 2px solid white;"><i class="bi bi-geo-alt-fill"></i></div>',
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8]
+                })
+            }).addTo(balloonMap).bindPopup('Predicted Landing<br/>ETA: 6h 15m');
+
+            // Fit map to show trajectory
+            balloonMap.fitBounds(trajectoryLine.getBounds(), { padding: [10, 10] });
+
+        } catch (error) {
+            console.error('Error initializing map:', error);
+            miniMapElement.innerHTML = '<div style="text-align: center; padding-top: 60px; color: var(--text-color);">Map Error</div>';
+        }
+    }
+
+    // Function to update balloon position (called by real-time updates)
+    function updateBalloonPosition(lat, lng, alt) {
+        if (balloonMarker && balloonMap) {
+            balloonMarker.setLatLng([lat, lng]);
+            balloonMarker.getPopup().setContent(`<strong>R-SkyOrb</strong><br/>Altitude: ${alt} ft<br/>Speed: 15 mph NE`);
+            
+            // Update trajectory
+            if (trajectoryLine) {
+                const coords = trajectoryLine.getLatLngs();
+                coords.push([lat, lng]);
+                trajectoryLine.setLatLngs(coords);
+            }
         }
     }
 
