@@ -1,135 +1,58 @@
-# R-SkyOrb Mission Dashboard
+# 🎈 R-SkyOrb Mission Dashboard
 
-A comprehensive web-based dashboard for monitoring and controlling the R-SkyOrb high-altitude balloon system. This real-time mission control interface provides critical telemetry data visualization, system status monitoring, and interactive controls for aerospace operations.
+A mission-control style dashboard for a high-altitude balloon: subsystem status, health diagnostics, live-updating telemetry charts and a GPS map, with a dark mode. Plain HTML, CSS and JavaScript, no build step.
 
-## 📋 Project Description
+> **Note:** this is a front-end prototype. All telemetry values are **simulated in the browser** (`js/script.js`). It is not connected to real hardware or a data feed.
 
-The R-SkyOrb Mission Dashboard is a modern, responsive web application designed for real-time monitoring of high-altitude balloon missions. It features an intuitive interface that displays critical flight parameters, system health metrics, environmental data, and provides mission control capabilities through interactive charts, maps, and control panels.
+![Dashboard overview with subsystem status and system health](docs/screenshots/dashboard.webp)
 
-## 🚀 Key Features
+<details>
+<summary>Full page</summary>
 
-- **Real-time Telemetry Visualization**: Live charts and graphs displaying flight data, altitude, GPS coordinates, and environmental conditions
-- **Subsystem Status Monitoring**: Comprehensive monitoring of power systems, communication links, thermal management, and navigation
-- **Interactive Controls**: Mission control interface with system commands and parameter adjustments
-- **Modular Component Architecture**: Scalable and maintainable codebase with reusable components
-- **Responsive Design**: Optimized for desktop and mobile viewing with Bootstrap 5
-- **Dark/Light Mode**: Customizable theme switching for different operational environments
-- **Live GPS Tracking**: Interactive Leaflet maps showing real-time balloon position and trajectory
-- **Data Export**: Export telemetry data and system logs for analysis
+![Full dashboard page](docs/screenshots/full-page.webp)
 
-## 🛠️ Technologies Used
+</details>
 
-### Frontend Technologies
-- **HTML5**: Modern semantic markup for dashboard structure
-- **CSS3**: Advanced styling with CSS Grid, Flexbox, and custom properties
-- **JavaScript (ES6+)**: Modern JavaScript with async/await, modules, and DOM manipulation
-- **Bootstrap 5.3.5**: Responsive UI framework for layout and components
+## Features
 
-### Libraries & Frameworks
-- **Chart.js 4.4.9**: Interactive charts for telemetry data visualization
-- **Leaflet 1.9.4**: Interactive maps for GPS tracking and geospatial data
-- **Axios 1.12.2**: HTTP client for API communication
-- **Socket.io-client 4.8.1**: Real-time bidirectional communication
-- **Date-fns 4.1.0**: Modern date utility library for time formatting
+- **Mission status overview:** power, communication, navigation, thermal control, payload interface and balloon system, each with a live state (Nominal, Connected, Calibrating, …).
+- **System diagnostics:** overall health score with trend, per-component pass / warning status, and a "Run Full Diagnostic" action.
+- **Tabbed views:** All, Power, Comms, Navigation, Thermal, Telemetry, plus search.
+- **Live telemetry charts** drawn with Chart.js and refreshed on a timer.
+- **GPS tracking map** using Leaflet.
+- **Dark / light theme** toggle, remembered in `localStorage`.
+- **Responsive layout** built on Bootstrap 5.
 
-### Development Tools
-- **Live-server 1.2.2**: Development server with hot reload capabilities
-- **Node.js**: Runtime environment for package management and tooling
+## Tech stack
 
-## 💻 Programming Languages
+HTML5 · CSS3 · vanilla JavaScript (ES6) · Bootstrap 5 · Chart.js · Leaflet · Bootstrap Icons · `live-server` for development
 
-- **JavaScript (ES6+)**: 70% - Main application logic, API integration, and interactive features
-- **CSS3**: 25% - Styling, animations, responsive design, and theming system  
-- **HTML5**: 5% - Semantic markup and dashboard structure
+## Run it
 
-## 🚀 Installation & Setup
+**Requirements:** Node.js (any recent version).
 
-### Prerequisites
-- Node.js (version 14.0 or higher)
-- npm (Node Package Manager)
+```bash
+git clone https://github.com/laila2005/R-SkyOrb-dashboard.git
+cd R-SkyOrb-dashboard/r-skyorb-dashboard
+npm install
+npm start        # serves on http://localhost:3000
+```
 
-### Installation Steps
+Or skip Node and serve the `r-skyorb-dashboard/` folder with any static server (for example `python -m http.server`) and open `index.html`.
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/laila2005/R-SkyOrb-dashboard.git
-   cd R-SkyOrb-dashboard
-   ```
-
-2. **Navigate to the dashboard directory**
-   ```bash
-   cd r-skyorb-dashboard
-   ```
-
-3. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-4. **Start the development server**
-   ```bash
-   npm start
-   ```
-
-   The dashboard will automatically open in your default browser at `http://localhost:3000`
-
-### Alternative Run Commands
-
-- **Development mode with file watching**
-  ```bash
-  npm run dev
-  ```
-
-- **Basic server (custom port)**
-  ```bash
-  npm run serve
-  ```
-
-## 🌐 Browser Compatibility
-
-- Chrome 80+
-- Firefox 75+
-- Safari 13+
-- Edge 80+
-
-## 📁 Project Structure
+## Project structure
 
 ```
 r-skyorb-dashboard/
-├── index.html          # Main dashboard page
-├── package.json        # Project dependencies and scripts
-├── css/
-│   └── style.css      # Main stylesheet with theming
-├── js/
-│   └── script.js      # Application logic and interactions
-└── README.md          # Project documentation
+├── index.html      # dashboard markup
+├── css/style.css   # layout and light/dark theming
+└── js/script.js    # simulated telemetry, charts, map, theme toggle
 ```
 
-## 🔧 Configuration
+## What I would do next
 
-The dashboard connects to telemetry sources through configurable endpoints. Modify the API endpoints in `js/script.js` to connect to your specific data sources.
+Replace the simulated data with a real source (a WebSocket or REST feed from a ground station) and add tests for the data layer.
 
-## 📊 Dashboard Components
+---
 
-- **Mission Status**: Overall system health and mission phase
-- **Live Telemetry**: Real-time sensor data and flight parameters
-- **GPS Tracking**: Interactive map with balloon position
-- **Resource Usage**: System performance and resource monitoring
-- **Thermal Management**: Temperature monitoring and control
-- **Communication Links**: Signal strength and connectivity status
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/new-feature`)
-3. Commit your changes (`git commit -am 'Add new feature'`)
-4. Push to the branch (`git push origin feature/new-feature`)
-5. Create a Pull Request
-
-## 📄 License
-
-This project is licensed under the ISC License - see the package.json file for details.
-
-## 📞 Support
-
-For technical support or questions, please open an issue in the GitHub repository.
+Built by [Laila Mohamed Fikry](https://my-portfolio-mm2c.vercel.app/)
